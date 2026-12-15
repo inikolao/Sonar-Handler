@@ -1,0 +1,364 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- =================================================
+         PROJECT INFORMATION
+    ================================================== -->
+
+    <groupId>iniko.apps</groupId>
+    <artifactId>SonarHandler</artifactId>
+    <version>0.2.0-beta</version>
+
+    <organization>
+        <name>Algographic Engineering</name>
+    </organization>
+
+    <licenses>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <name>SonarHandler</name>
+
+    <description>
+        A standalone command-line tool for SonarQube issue reporting,
+        severity analysis and cross-branch issue comparison.
+    </description>
+
+    <packaging>jar</packaging>
+
+    <!-- =================================================
+         PROJECT PROPERTIES
+    ================================================== -->
+
+    <properties>
+
+        <!-- Java configuration -->
+        <maven.compiler.release>25</maven.compiler.release>
+
+        <project.build.sourceEncoding>
+            UTF-8
+        </project.build.sourceEncoding>
+
+        <project.reporting.outputEncoding>
+            UTF-8
+        </project.reporting.outputEncoding>
+
+        <!-- Application entry point -->
+        <application.mainClass>
+            iniko.apps.Main
+        </application.mainClass>
+
+        <!-- Reproducible build timestamp -->
+        <project.build.outputTimestamp>
+            2026-12-15T00:00:00Z
+        </project.build.outputTimestamp>
+
+        <!-- Dependencies -->
+        <jackson.version>2.20.1</jackson.version>
+        <jsoup.version>1.21.2</jsoup.version>
+        <junit.version>5.13.4</junit.version>
+
+        <!-- Maven plugins -->
+        <maven.compiler.version>3.14.1</maven.compiler.version>
+        <maven.shade.version>3.6.1</maven.shade.version>
+        <maven.enforcer.version>3.6.1</maven.enforcer.version>
+        <maven.surefire.version>3.5.4</maven.surefire.version>
+
+    </properties>
+
+    <!-- =================================================
+         DEPENDENCIES
+    ================================================== -->
+
+    <dependencies>
+
+        <!-- JSON processing -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>${jackson.version}</version>
+        </dependency>
+
+        <!-- HTML parsing -->
+        <dependency>
+            <groupId>org.jsoup</groupId>
+            <artifactId>jsoup</artifactId>
+            <version>${jsoup.version}</version>
+        </dependency>
+
+        <!-- Unit testing -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <!-- =================================================
+         BUILD CONFIGURATION
+    ================================================== -->
+
+    <build>
+
+        <finalName>${project.artifactId}-${project.version}</finalName>
+
+        <plugins>
+
+            <!-- =========================================
+                 MAVEN ENFORCER
+            ========================================== -->
+
+            <plugin>
+
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <version>${maven.enforcer.version}</version>
+
+                <executions>
+
+                    <execution>
+
+                        <id>enforce-build-environment</id>
+
+                        <phase>validate</phase>
+
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+
+                        <configuration>
+
+                            <rules>
+
+                                <requireJavaVersion>
+
+                                    <version>[25,)</version>
+
+                                    <message>
+                                        SonarHandler requires JDK 25 or newer.
+                                    </message>
+
+                                </requireJavaVersion>
+
+                                <requireMavenVersion>
+
+                                    <version>[3.9.0,)</version>
+
+                                    <message>
+                                        SonarHandler requires Maven 3.9.0 or newer.
+                                    </message>
+
+                                </requireMavenVersion>
+
+                            </rules>
+
+                        </configuration>
+
+                    </execution>
+
+                </executions>
+
+            </plugin>
+
+            <!-- =========================================
+                 JAVA COMPILER
+            ========================================== -->
+
+            <plugin>
+
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>${maven.compiler.version}</version>
+
+                <configuration>
+
+                    <release>${maven.compiler.release}</release>
+
+                    <encoding>${project.build.sourceEncoding}</encoding>
+
+                </configuration>
+
+            </plugin>
+
+            <!-- =========================================
+                 UNIT TESTING
+            ========================================== -->
+
+            <plugin>
+
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${maven.surefire.version}</version>
+
+            </plugin>
+
+            <!-- =========================================
+                 EXECUTABLE FAT JAR
+            ========================================== -->
+
+            <plugin>
+
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>${maven.shade.version}</version>
+
+                <executions>
+
+                    <execution>
+
+                        <id>build-executable-jar</id>
+
+                        <phase>package</phase>
+
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+
+                        <configuration>
+
+                            <createDependencyReducedPom>
+                                false
+                            </createDependencyReducedPom>
+
+                            <minimizeJar>false</minimizeJar>
+
+                            <filters>
+
+                                <filter>
+
+                                    <artifact>*:*</artifact>
+
+                                    <excludes>
+
+                                        <!-- Digital signatures -->
+                                        <exclude>META-INF/*.SF</exclude>
+                                        <exclude>META-INF/*.DSA</exclude>
+                                        <exclude>META-INF/*.RSA</exclude>
+                                        <exclude>META-INF/*.EC</exclude>
+
+                                        <!-- Java module descriptors -->
+                                        <exclude>module-info.class</exclude>
+                                        <exclude>META-INF/versions/**/module-info.class</exclude>
+
+                                        <!-- Original manifests -->
+                                        <exclude>META-INF/MANIFEST.MF</exclude>
+
+                                    </excludes>
+
+                                </filter>
+
+                                <!-- Prevent private configuration
+                                     from being included in the application JAR -->
+
+                                <filter>
+
+                                    <artifact>${project.groupId}:${project.artifactId}</artifact>
+
+                                    <excludes>
+
+                                        <exclude>config.properties</exclude>
+                                        <exclude>config.local.properties</exclude>
+                                        <exclude>.env</exclude>
+                                        <exclude>.env.*</exclude>
+
+                                    </excludes>
+
+                                </filter>
+
+                            </filters>
+
+                            <transformers>
+
+                                <!-- Executable JAR manifest -->
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+
+                                    <mainClass>
+                                        ${application.mainClass}
+                                    </mainClass>
+
+                                    <manifestEntries>
+
+                                        <Multi-Release>true</Multi-Release>
+
+                                        <Implementation-Title>
+                                            ${project.name}
+                                        </Implementation-Title>
+
+                                        <Implementation-Version>
+                                            ${project.version}
+                                        </Implementation-Version>
+
+                                    </manifestEntries>
+
+                                </transformer>
+
+                                <!-- Service providers -->
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+
+                                <!-- License files -->
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ApacheLicenseResourceTransformer"/>
+
+                                <!-- Notice files -->
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ApacheNoticeResourceTransformer"/>
+
+                            </transformers>
+
+                        </configuration>
+
+                    </execution>
+
+                </executions>
+
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-assembly-plugin</artifactId>
+                <version>3.7.1</version>
+
+                <configuration>
+                    <descriptors>
+                        <descriptor>
+                            src/main/assembly/release.xml
+                        </descriptor>
+                    </descriptors>
+
+                    <finalName>
+                        ${project.artifactId}-${project.version}
+                    </finalName>
+
+                    <appendAssemblyId>false</appendAssemblyId>
+
+                    <outputDirectory>
+                        ${project.build.directory}/release
+                    </outputDirectory>
+                </configuration>
+
+                <executions>
+                    <execution>
+                        <id>create-release</id>
+                        <phase>verify</phase>
+
+                        <goals>
+                            <goal>single</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+        </plugins>
+
+    </build>
+
+</project>

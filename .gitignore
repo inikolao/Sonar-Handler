@@ -1,0 +1,61 @@
+### Maven ###
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+.kotlin
+
+### IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+### Eclipse ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### Operating Systems ###
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+### SonarHandler - Configuration & Credentials ###
+config.properties
+config.local.properties
+.env
+.env.*
+!.env.example
+
+### SonarHandler - Generated Reports ###
+reports/
+
+### SonarHandler - Distribution ###
+release/
+
+### Logs ###
+*.log
+
+### JVM Crash Dumps ###
+hs_err_pid*
+replay_pid*
+*.hprof
